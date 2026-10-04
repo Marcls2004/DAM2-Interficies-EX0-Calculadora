@@ -24,7 +24,7 @@ if (Test-Path $mpFile) {
 # --- Fallback: scan ~/.m2 for OpenJFX jars (Windows classifiers) ---
 if ([string]::IsNullOrWhiteSpace($modulePath)) {
   # Note: adjust patterns if you use aarch64 or different version/classifier
-  $home = $env:USERPROFILE
+  $miHome = $env:USERPROFILE
   $fxRoot = Join-Path $home ".m2\repository\org\openjfx"
   if (Test-Path $fxRoot) {
     $jars = Get-ChildItem -Path $fxRoot -Recurse -Include `
@@ -56,4 +56,5 @@ $mvnCmd = @(
 Write-Host "Main Class: $MainClass"
 Write-Host "Module Path (JavaFX): $modulePath"
 Write-Host "Running..."
-mvn @mvnCmd
+mvn exec:java -PrunMain "-Dexec.mainClass=$mainClass"
+
