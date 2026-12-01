@@ -23,12 +23,10 @@ if (Test-Path $mpFile) {
 
 # --- Fallback: scan ~/.m2 for OpenJFX jars (Windows classifiers) ---
 if ([string]::IsNullOrWhiteSpace($modulePath)) {
-  # Note: adjust patterns if you use aarch64 or different version/classifier
-  $miHome = $env:USERPROFILE
-  $fxRoot = Join-Path $home ".m2\repository\org\openjfx"
+  $fxRoot = Join-Path $env:USERPROFILE ".m2\repository\org\openjfx"
   if (Test-Path $fxRoot) {
     $jars = Get-ChildItem -Path $fxRoot -Recurse -Include `
-      "javafx-base*-win*.jar","javafx-graphics*-win*.jar","javafx-controls*-win*.jar","javafx-fxml*-win*.jar" `
+      "javafx-base-22*-win*.jar","javafx-graphics-22*-win*.jar","javafx-controls-22*-win*.jar","javafx-fxml-22*-win*.jar" `
       | Sort-Object FullName -Unique
     if ($jars.Count -gt 0) {
       $modulePath = ($jars | ForEach-Object { $_.FullName }) -join ";"
@@ -46,15 +44,12 @@ mvn -q -DskipTests compile | Out-Null
 
 # --- Run with JVM module flags (NOT program args) ---
 # Note: exec-maven-plugin accepts -Dexec.jvmArgs for JVM flags.
-$mvnCmd = @(
-  "exec:java",
-  "-PrunMain",
-  "-Dexec.mainClass=$MainClass",
-  "-Dexec.jvmArgs=--module-path `"$modulePath`" --add-modules javafx.controls,javafx.fxml"
-)
+
+$env:MAVEN_OPTS = "--module-path `"$modulePath`" --add-modules javafx.controls,javafx.fxml"
 
 Write-Host "Main Class: $MainClass"
 Write-Host "Module Path (JavaFX): $modulePath"
 Write-Host "Running..."
-mvn exec:java -PrunMain "-Dexec.mainClass=$mainClass"
+
+mvn exec:java -PrunMain "-Dexec.mainClass=$MainClass"
 
