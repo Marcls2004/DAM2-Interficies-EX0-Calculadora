@@ -26,11 +26,6 @@ public class Main extends Application {
         stage.setHeight(WINDOW_HEIGHT);
         stage.show();
 
-        // Afegeix una icona només si no és un Mac
-        if (!System.getProperty("os.name").contains("Mac")) {
-            Image icon = new Image("file:icons/icon.png");
-            stage.getIcons().add(icon);
-        }
     }
 
     public static void main(String[] args) {

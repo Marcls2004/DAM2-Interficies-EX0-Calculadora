@@ -14,59 +14,6 @@ import java.util.List;
  */
 public class Controller {
 
-    // ==========================================
-    // COMPONENTES DE LA INTERFAZ (VINCULADOS A SCENE BUILDER)
-    // La anotación @FXML indica que estas variables están unidas a los elementos del FXML.
-    // ==========================================
-    
-    @FXML
-    private Button button0; // Botón del número 0
-
-    @FXML
-    private Button button1; // Botón del número 1
-
-    @FXML
-    private Button button2; // Botón del número 2
-
-    @FXML
-    private Button button3; // Botón del número 3
-
-    @FXML
-    private Button button4; // Botón del número 4
-
-    @FXML
-    private Button button5; // Botón del número 5
-
-    @FXML
-    private Button button6; // Botón del número 6
-
-    @FXML
-    private Button button7; // Botón del número 7
-
-    @FXML
-    private Button button8; // Botón del número 8
-
-    @FXML
-    private Button button9; // Botón del número 9
-
-    @FXML
-    private Button buttonEqual; // Botón de resultado (=)
-
-    @FXML
-    private Button buttonMulti; // Botón de multiplicación (*)
-
-    @FXML
-    private Button buttonPlus; // Botón de suma (+)
-
-    @FXML
-    private Button buttonReset; // Botón de borrado completo (C)
-
-    @FXML
-    private Button buttonRest; // Botón de resta (-)
-
-    @FXML
-    private Button buttonSplit; // Botón de división (/)
-
     @FXML
     private Label txtScreen; // Elemento de texto superior que actúa como pantalla de la calculadora
 
