@@ -4,6 +4,8 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Clase Controladora de la Calculadora.
@@ -73,9 +75,7 @@ public class Controller {
     // VARIABLES DE ESTADO (LÓGICA INTERNA)
     // ==========================================
     
-    private String operador = "";         // Guarda el símbolo de la operación activa ("+", "-", "*", "/")
-    private double primerNumero = 0;      // Guarda el primer número introducido antes de pulsar un operador
-    private boolean empezarNuevoNumero = true; // Controla si al pulsar un número se debe borrar la pantalla (ej: después de pulsar "+")
+    private boolean mostrandoResultado = false; // Controla si la pantalla muestra un resultado final
 
     
     // ==========================================
@@ -86,97 +86,110 @@ public class Controller {
      * Se ejecuta cuando el usuario pulsa cualquier botón numérico (del 0 al 9).
      * @param event Información del evento del clic.
      */
-    @FXML
+        @FXML
     void onPlusNumber(ActionEvent event) {
-        // Si acabamos de pulsar un operador o es el inicio, limpiamos la pantalla para el nuevo número
-        if (empezarNuevoNumero) {
+        if (mostrandoResultado || txtScreen.getText().equals("Error")) {
             txtScreen.setText("");
-            empezarNuevoNumero = false; // Cambiamos el estado para que los siguientes dígitos se acumulen
+            mostrandoResultado = false;
         }
-        
-        // Obtenemos el botón físico exacto que ha disparado el clic (un casting a Button)
         Button botonPulsado = (Button) event.getSource();
-        
-        // Recuperamos el texto del botón (ej: "5") y lo concatenamos a lo que ya muestre la pantalla
         txtScreen.setText(txtScreen.getText() + botonPulsado.getText());
     }
 
-    /**
-     * Se ejecuta cuando el usuario pulsa botones de acción (+, -, *, /, = o C).
-     * @param event Información del evento del clic.
-     */
     @FXML
     void onOperacion(ActionEvent event) {
-        // Identificamos el botón de operación que se ha pulsado
         Button botonPulsado = (Button) event.getSource();
-        
-        // 1. CASO BOTÓN RESET (C): Limpieza total de la calculadora
+        String textoActual = txtScreen.getText();
+
+        // 1. BOTÓN RESET (C)
         if (botonPulsado == buttonReset) {
-            txtScreen.setText("");         // Vacía la pantalla visual
-            primerNumero = 0;              // Resetea el primer operando
-            operador = "";                 // Elimina el operador guardado
-            empezarNuevoNumero = true;     // Prepara la pantalla para un nuevo inicio
-            return;                        // Finaliza la ejecución de este clic
+            txtScreen.setText("");
+            mostrandoResultado = false;
+            return;
         }
 
-        // 2. CASO OPERADORES ARITMÉTICOS (+, -, *, /): Guardar el estado actual
+        // 2. BOTONES DE OPERACIÓN (+, -, *, /)
         if (botonPulsado != buttonEqual) {
-            // Comprobamos que haya algún número escrito en la pantalla para poder operar
-            if (!txtScreen.getText().isEmpty()) {
-                primerNumero = Double.parseDouble(txtScreen.getText()); // Convierte el texto de la pantalla a formato numérico decimal
-                operador = botonPulsado.getText(); // Almacena el carácter del botón pulsado como operador activo
-                empezarNuevoNumero = true;         // Indica que el siguiente número que se pulse requerirá limpiar la pantalla
+            if (textoActual.isEmpty() || textoActual.equals("Error")) return;
+
+            mostrandoResultado = false;
+            String nuevoOperador = botonPulsado.getText();
+            char ultimoCaracter = textoActual.charAt(textoActual.length() - 1);
+
+            // Si ya había un operador al final, lo cambia por el nuevo (evita escribir "3+*4")
+            if ("+-*/".indexOf(ultimoCaracter) != -1) {
+                txtScreen.setText(textoActual.substring(0, textoActual.length() - 1) + nuevoOperador);
+            } else {
+                txtScreen.setText(textoActual + nuevoOperador);
             }
         } 
-        // 3. CASO BOTÓN IGUAL (=): Procesar y mostrar el resultado final
+        // 3. BOTÓN IGUAL (=)
         else {
-            // Validación de seguridad: Si no hay operador guardado o la pantalla está vacía, no hace nada
-            if (operador.isEmpty() || txtScreen.getText().isEmpty()) return;
+            if (textoActual.isEmpty() || textoActual.equals("Error")) return;
 
-            // Convertimos el texto actual de la pantalla en el segundo número de la operación
-            double segundoNumero = Double.parseDouble(txtScreen.getText());
-            
-            // Llamamos al método interno 'calcular' pasándole los datos guardados
-            double resultado = calcular(primerNumero, segundoNumero, operador);
-            
-            // Formateo visual estético: Si el resultado es un número entero perfecto (ej: 5.0), 
-            // eliminamos el decimal residual (.0) convirtiéndolo a entero (int) para que se vea limpio en pantalla (5)
-            if (resultado % 1 == 0) {
-                txtScreen.setText(String.valueOf((int) resultado));
-            } else {
-                txtScreen.setText(String.valueOf(resultado)); // Si tiene decimales reales (ej: 5.25), se muestra completo
-            }
-            
-            // Reseteamos el operador y preparamos el estado para una nueva operación consecutiva
-            operador = "";
-            empezarNuevoNumero = true;
-        }
-    }
+            // Si termina en operador (ej: "3+5*"), no hace nada
+            char ultimoCaracter = textoActual.charAt(textoActual.length() - 1);
+            if ("+-*/".indexOf(ultimoCaracter) != -1) return;
 
-    // ==========================================
-    // MÉTODO AUXILIAR DE PROCESAMIENTO
-    // ==========================================
-
-    /**
-     * Realiza matemáticamente la operación seleccionada.
-     * @param n1 Primer operando.
-     * @param n2 Segundo operando.
-     * @param op Símbolo de la operación matemática.
-     * @return El resultado numérico de la operación.
-     */
-    private double calcular(double n1, double n2, String op) {
-        switch (op) {
-            case "+": return n1 + n2; // Suma básica
-            case "-": return n1 - n2; // Resta básica
-            case "*": return n1 * n2; // Multiplicación básica
-            case "/": 
-                // Validación matemática de seguridad: Evitar la división por cero
-                if (n2 == 0) {
-                    txtScreen.setText("Error"); // Muestra el mensaje de aviso en la interfaz
-                    return 0;                   // Retorna cero por defecto para evitar cuelgues
+            try {
+                double resultado = evaluarExpresion(textoActual);
+                if (resultado % 1 == 0) {
+                    txtScreen.setText(String.valueOf((int) resultado));
+                } else {
+                    txtScreen.setText(String.valueOf(resultado));
                 }
-                return n1 / n2; // División si el segundo número es válido
-            default: return 0; // Si llega un operador desconocido, devuelve 0 por seguridad
+                mostrandoResultado = true;
+            } catch (ArithmeticException e) {
+                txtScreen.setText("Error");
+                mostrandoResultado = true;
+            }
         }
     }
+
+    private double evaluarExpresion(String expresion) {
+        List<Double> numeros = new ArrayList<>();
+        List<Character> operadores = new ArrayList<>();
+        StringBuilder numeroActual = new StringBuilder();
+
+        // Separa los números y los signos en dos listas distintas
+        for (int i = 0; i < expresion.length(); i++) {
+            char c = expresion.charAt(i);
+            if (Character.isDigit(c) || c == '.' || (c == '-' && i == 0)) {
+                numeroActual.append(c);
+            } else {
+                numeros.add(Double.parseDouble(numeroActual.toString()));
+                numeroActual.setLength(0);
+                operadores.add(c);
+            }
+        }
+        numeros.add(Double.parseDouble(numeroActual.toString()));
+
+        // 1ª VUELTA: Resuelve multiplicaciones (*) y divisiones (/)
+        for (int i = 0; i < operadores.size(); i++) {
+            char op = operadores.get(i);
+            if (op == '*' || op == '/') {
+                double n1 = numeros.get(i);
+                double n2 = numeros.get(i + 1);
+                if (op == '/' && n2 == 0) throw new ArithmeticException("División por cero");
+                
+                double res = (op == '*') ? n1 * n2 : n1 / n2;
+                numeros.set(i, res);
+                numeros.remove(i + 1);
+                operadores.remove(i);
+                i--;
+            }
+        }
+
+        // 2ª VUELTA: Resuelve sumas (+) y restas (-)
+        double resultadoFinal = numeros.get(0);
+        for (int i = 0; i < operadores.size(); i++) {
+            char op = operadores.get(i);
+            double siguienteNumero = numeros.get(i + 1);
+            if (op == '+') resultadoFinal += siguienteNumero;
+            else if (op == '-') resultadoFinal -= siguienteNumero;
+        }
+
+        return resultadoFinal;
+    }
+
 }
