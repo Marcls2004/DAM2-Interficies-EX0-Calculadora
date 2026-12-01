@@ -14,6 +14,17 @@ import java.util.List;
  */
 public class Controller {
 
+    // ==========================================
+    // COMPONENTES DE LA INTERFAZ (VINCULADOS A SCENE BUILDER)
+    // La anotación @FXML indica que estas variables están unidas a los elementos del FXML.
+    // ==========================================
+    
+    @FXML
+    private Button buttonEqual; // Botón de resultado (=)
+
+    @FXML
+    private Button buttonReset; // Botón de borrado completo (C)
+
     @FXML
     private Label txtScreen; // Elemento de texto superior que actúa como pantalla de la calculadora
 
