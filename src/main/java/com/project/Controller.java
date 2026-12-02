@@ -68,15 +68,34 @@ public class Controller {
 
         // 2. BOTONES DE OPERACIÓN (+, -, *, /)
         if (botonPulsado != buttonEqual) {
-            if (textoActual.isEmpty() || textoActual.equals("Error")) return;
+            String nuevoOperador = botonPulsado.getText();
+
+            // Permite empezar escribiendo un número negativo (ej: "-5")
+            if (textoActual.isEmpty() || textoActual.equals("Error")) {
+                if (nuevoOperador.equals("-")) {
+                    txtScreen.setText("-");
+                    mostrandoResultado = false;
+                }
+                return;
+            }
 
             mostrandoResultado = false;
-            String nuevoOperador = botonPulsado.getText();
             char ultimoCaracter = textoActual.charAt(textoActual.length() - 1);
 
-            // Si ya había un operador al final, lo cambia por el nuevo (evita escribir "3+*4")
-            if ("+-*/".indexOf(ultimoCaracter) != -1) {
-                txtScreen.setText(textoActual.substring(0, textoActual.length() - 1) + nuevoOperador);
+            // Si termina en doble operador (ej: "2*-") y pulsan otro signo, borra ambos
+            if (textoActual.length() >= 2 && "+-*/".indexOf(ultimoCaracter) != -1
+                    && "+-*/".indexOf(textoActual.charAt(textoActual.length() - 2)) != -1) {
+                txtScreen.setText(textoActual.substring(0, textoActual.length() - 2) + nuevoOperador);
+            }
+            // Si ya había un operador al final...
+            else if ("+-*/".indexOf(ultimoCaracter) != -1) {
+                // ...pero el nuevo es "-" tras "*" o "/", lo permite (ej: "2*-")
+                if (nuevoOperador.equals("-") && (ultimoCaracter == '*' || ultimoCaracter == '/')) {
+                    txtScreen.setText(textoActual + nuevoOperador);
+                } else if (textoActual.length() > 1) { 
+                    // Evita cambiar un "-" inicial suelto por "*" o "/"
+                    txtScreen.setText(textoActual.substring(0, textoActual.length() - 1) + nuevoOperador);
+                }
             } else {
                 txtScreen.setText(textoActual + nuevoOperador);
             }
@@ -85,7 +104,7 @@ public class Controller {
         else {
             if (textoActual.isEmpty() || textoActual.equals("Error")) return;
 
-            // Si termina en operador (ej: "3+5*"), no hace nada
+            // Si termina en operador (ej: "3+5*" o "2*-"), no hace nada
             char ultimoCaracter = textoActual.charAt(textoActual.length() - 1);
             if ("+-*/".indexOf(ultimoCaracter) != -1) return;
 
@@ -104,6 +123,7 @@ public class Controller {
         }
     }
 
+
     private double evaluarExpresion(String expresion) {
         List<Double> numeros = new ArrayList<>();
         List<Character> operadores = new ArrayList<>();
@@ -112,7 +132,8 @@ public class Controller {
         // Separa los números y los signos en dos listas distintas
         for (int i = 0; i < expresion.length(); i++) {
             char c = expresion.charAt(i);
-            if (Character.isDigit(c) || c == '.' || (c == '-' && i == 0)) {
+            boolean esNegativo = (c == '-') && (i == 0 || expresion.charAt(i - 1) == '*' || expresion.charAt(i - 1) == '/');
+            if (Character.isDigit(c) || c == '.' || esNegativo) {
                 numeroActual.append(c);
             } else {
                 numeros.add(Double.parseDouble(numeroActual.toString()));
