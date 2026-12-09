@@ -20,8 +20,9 @@
       <Button fx:id="buttonRest" layoutX="70.0" layoutY="180.0" mnemonicParsing="false" onAction="#onOperacion" text="-" />
       <Button fx:id="buttonMulti" layoutX="123.0" layoutY="180.0" mnemonicParsing="false" onAction="#onOperacion" text="*" />
       <Button fx:id="buttonSplit" layoutX="70.0" layoutY="210.0" mnemonicParsing="false" onAction="#onOperacion" text="/" />
+      <Button fx:id="buttonDot" layoutX="16.0" layoutY="210.0" mnemonicParsing="false" onAction="#onPlusNumber" text="." />
       <Button fx:id="buttonReset" layoutX="16.0" layoutY="150.0" mnemonicParsing="false" onAction="#onOperacion" text="C" />
       <Button fx:id="buttonEqual" layoutX="123.0" layoutY="150.0" mnemonicParsing="false" onAction="#onOperacion" text="=" />
-      <Label fx:id="txtScreen" layoutX="14.0" layoutY="10.0" prefHeight="41.0" prefWidth="162.0" />
+      <Label fx:id="txtScreen" alignment="CENTER_RIGHT" layoutX="14.0" layoutY="10.0" prefHeight="41.0" prefWidth="162.0" style="-fx-background-color: #e6e6e6; -fx-border-color: #999999; -fx-padding: 5; -fx-font-size: 18px;" />
    </children>
 </Pane>

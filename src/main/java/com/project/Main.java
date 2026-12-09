@@ -21,8 +21,8 @@ public class Main extends Application {
 
         stage.setScene(scene);
         stage.setTitle("Calculadora");
-        stage.setWidth(WINDOW_WIDTH);
-        stage.setHeight(WINDOW_HEIGHT);
+        /*stage.setWidth(WINDOW_WIDTH);
+        stage.setHeight(WINDOW_HEIGHT);*/
         stage.show();
 
     }

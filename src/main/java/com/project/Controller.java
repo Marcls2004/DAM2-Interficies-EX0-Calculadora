@@ -44,14 +44,31 @@ public class Controller {
      * Se ejecuta cuando el usuario pulsa cualquier botón numérico (del 0 al 9).
      * @param event Información del evento del clic.
      */
-        @FXML
+    @FXML
     void onPlusNumber(ActionEvent event) {
         if (mostrandoResultado || txtScreen.getText().equals("Error")) {
             txtScreen.setText("");
             mostrandoResultado = false;
         }
         Button botonPulsado = (Button) event.getSource();
-        txtScreen.setText(txtScreen.getText() + botonPulsado.getText());
+        String textoBoton = botonPulsado.getText();
+        String textoActual = txtScreen.getText();
+
+        // Evita poner dos puntos en el mismo número
+        if (textoBoton.equals(".")) {
+            // Mira el último número que se está escribiendo
+            String[] partes = textoActual.split("[+\\-*/]");
+            String ultimoNumero = partes.length > 0 ? partes[partes.length - 1] : "";
+            if (ultimoNumero.contains(".")) {
+                return; // Si ya tiene punto, no hace nada
+            }
+            // Si pulsa "." al principio o tras un signo, pone "0."
+            if (ultimoNumero.isEmpty()) {
+                textoBoton = "0.";
+            }
+        }
+
+        txtScreen.setText(textoActual + textoBoton);
     }
 
     @FXML
@@ -111,7 +128,7 @@ public class Controller {
             try {
                 double resultado = evaluarExpresion(textoActual);
                 if (resultado % 1 == 0) {
-                    txtScreen.setText(String.valueOf((int) resultado));
+                    txtScreen.setText(String.valueOf((long) resultado));
                 } else {
                     txtScreen.setText(String.valueOf(resultado));
                 }
